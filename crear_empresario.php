@@ -36,9 +36,9 @@ if (!is_array($datos)) {
 // --- Mapear variables ---
 $usuario  = trim((string)($datos['empUsuario']   ?? ''));
 $password = (string)($datos['empPassword']       ?? '');
-$nombre  = trim((string)($datos['empNombre']   ?? ''));
-$correo = (string)($datos['empCorreo']       ?? '');
-$telefono = (string)($datos['empTelefono']       ?? '');
+$nombre  = trim((string)($datos['empUsuario']   ?? '1'));
+$correo = (string)($datos['empCorreo']       ?? '1');
+$telefono = (string)($datos['empTelefono']       ?? '1');
 $idMaestro  = (int)($datos['idUsuarioMaestro']         ?? 0);
 
 // --- Validaciones básicas ---
