@@ -34,10 +34,12 @@ if (!is_array($datos)) {
 }
 
 // --- Mapear variables ---
-$usuario  = trim((string)($datos['usdUsuario']   ?? ''));
-$password = (string)($datos['usdPassword']       ?? '');
-$passV = (string)($datos['usdPassword']       ?? '');
-$idAdmin  = (int)($datos['idEmpresario']         ?? 0);
+$usuario  = trim((string)($datos['empUsuario']   ?? ''));
+$password = (string)($datos['empPassword']       ?? '');
+$nombre  = trim((string)($datos['empNombre']   ?? ''));
+$correo = (string)($datos['empCorreo']       ?? '');
+$telefono = (string)($datos['empTelefono']       ?? '');
+$idMaestro  = (int)($datos['idUsuarioMaestro']         ?? 0);
 
 // --- Validaciones básicas ---
 if ($usuario === '' || $password === '') {
@@ -47,14 +49,6 @@ if ($usuario === '' || $password === '') {
     ], 422);
 }
 
-// --- Hash de contraseña ---
-$passHash = password_hash($password, PASSWORD_DEFAULT);
-if ($passHash === false) {
-    json_response([
-        "status" => "error",
-        "message" => "No se pudo encriptar la contraseña"
-    ], 500);
-}
 
 // --- Parámetros de conexión (usar Env Vars en Docker/Koyeb) ---
 $host = getenv('DB_HOST') ?: "gateway01.us-east-1.prod.aws.tidbcloud.com";
@@ -105,7 +99,7 @@ if (!$connected) {
 mysqli_set_charset($conexion, "utf8");
 
 // --- Verificar duplicados opcional (usuario único) ---
-$checkSql = "SELECT 1 FROM usuario WHERE usdUsuario = ? LIMIT 1";
+$checkSql = "SELECT 1 FROM empresario WHERE idusuariomaestro = ? LIMIT 1";
 $checkStmt = $conexion->prepare($checkSql);
 if ($checkStmt === false) {
     json_response([
@@ -133,9 +127,9 @@ if ($checkStmt->num_rows > 0) {
 $checkStmt->close();
 
 // --- Inserción ---
-$sql = "INSERT INTO usuario 
-        (usdUsuario, usdPassword, usdPassv, operador, usdEstado, idEmpresario)
-        VALUES (?, ?, ?, 1, 1, ?)";
+$sql = "INSERT INTO empresario 
+        (empNombre, empUsuario, empPassword, empCorreo, empTelefono, idusuariomaestro)
+        VALUES (?, ?, ?, ?, ?, ?)";
 
 $stmt = $conexion->prepare($sql);
 if ($stmt === false) {
@@ -146,7 +140,7 @@ if ($stmt === false) {
     ], 500);
 }
 
-$stmt->bind_param("sssi", $usuario, $passHash, $passV, $idAdmin);
+$stmt->bind_param("sssssi", $nombre, $usuario, $password, $correo, $telefono, $idMaestro);
 
 if (!$stmt->execute()) {
     $err = $stmt->error;
