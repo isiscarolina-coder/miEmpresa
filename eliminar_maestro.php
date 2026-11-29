@@ -33,9 +33,8 @@ $idAdmin = isset($_GET['idAdmin']) ? intval($_GET['idAdmin']) : 0;
 if ($idAdmin > 0) {
     // IMPORTANTE: TiDB y MySQL a veces requieren una sintaxis específica para DELETE con JOIN
     // Usamos sentencias preparadas para evitar errores de inicialización y seguridad
-    $sql = "DELETE l FROM limite l 
-            INNER JOIN usuario u ON l.idusuario = u.idusuario 
-            WHERE u.idempresario = ?";
+    $sql = "DELETE l FROM usuariomaestro
+              WHERE idusuarioMaestro = ?";
             
     if ($stmt = $conexion->prepare($sql)) {
         $stmt->bind_param("i", $idAdmin);
