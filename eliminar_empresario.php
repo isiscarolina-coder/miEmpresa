@@ -70,7 +70,7 @@ if ($idAdmin <= 0) {
 }
 
 try {
-    $stmtCheck = $conexion->prepare("SELECT idusuarioMaestro FROM usuariomaestro WHERE idusuarioMaestro = ?");
+    $stmtCheck = $conexion->prepare("SELECT idempresario FROM empresario WHERE idempresario = ?");
     if (!$stmtCheck) {
         throw new Exception("Error al verificar empresario: " . $conexion->error);
     }
@@ -88,7 +88,7 @@ try {
 
     $conexion->begin_transaction();
 
-    $sqlVentas = "DELETE FROM venta WHERE idUsuario IN (SELECT idUsuario FROM usuario WHERE idusuarioMaestro = ?)";
+    $sqlVentas = "DELETE FROM venta WHERE idUsuario IN (SELECT idUsuario FROM usuario WHERE idempresario = ?)";
     $stmtVentas = $conexion->prepare($sqlVentas);
     if (!$stmtVentas) {
         throw new Exception("Error al preparar borrado de ventas: " . $conexion->error);
@@ -98,7 +98,7 @@ try {
     $ventasEliminadas = $stmtVentas->affected_rows;
     $stmtVentas->close();
 
-    $sqlUsuarios = "DELETE FROM usuario WHERE idusuarioMaestro = ?";
+    $sqlUsuarios = "DELETE FROM usuario WHERE idempresario = ?";
     $stmtUsuarios = $conexion->prepare($sqlUsuarios);
     if (!$stmtUsuarios) {
         throw new Exception("Error al preparar borrado de usuarios: " . $conexion->error);
@@ -108,7 +108,7 @@ try {
     $usuariosEliminados = $stmtUsuarios->affected_rows;
     $stmtUsuarios->close();
 
-    $sqlAdmin = "DELETE FROM usuariomaestro WHERE idusuarioMaestro = ?";
+    $sqlAdmin = "DELETE FROM empresario WHERE idempresario = ?";
     $stmtAdmin = $conexion->prepare($sqlAdmin);
     if (!$stmtAdmin) {
         throw new Exception("Error al preparar borrado de empresario: " . $conexion->error);
