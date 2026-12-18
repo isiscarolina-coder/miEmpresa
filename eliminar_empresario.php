@@ -88,7 +88,7 @@ try {
 
     $conexion->begin_transaction();
 
-    $sqlVentas = "DELETE FROM venta WHERE idUsuario IN (SELECT idUsuario FROM usuario WHERE idempresario = ?)";
+    $sqlVentas = "DELETE FROM ventas WHERE idUsuario IN (SELECT idUsuario FROM usuario WHERE idempresario = ?)";
     $stmtVentas = $conexion->prepare($sqlVentas);
     if (!$stmtVentas) {
         throw new Exception("Error al preparar borrado de ventas: " . $conexion->error);
