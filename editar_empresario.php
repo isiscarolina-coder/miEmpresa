@@ -35,30 +35,28 @@ $nuevoPassword = isset($data['usdPassword']) && !empty($data['usdPassword']) ? $
 
 try {
     // 1. Verificar si el nombre de usuario ya existe en otro registro
-    $stmtCheck = $conn->prepare("SELECT idusuario FROM usuario WHERE usdUsuario = ? AND idusuario != ?");
+    $stmtCheck = $conn->prepare("SELECT idempresario FROM empresario WHERE empUsuario = ? AND idempresario != ?");
     $stmtCheck->bind_param("si", $nuevoUsuario, $idusuario); // 's' para usuario, 'i' para idusuario
     $stmtCheck->execute();
     $resultCheck = $stmtCheck->get_result();
 
     if ($resultCheck->num_rows > 0) {
-        echo json_encode(["status" => "error", "message" => "El nombre de usuario ya está en uso"]);
+        echo json_encode(["status" => "error", "message" => "El nombre del empresario ya está en uso"]);
         exit;
     }
 
     // 2. Preparar la consulta de actualización
     if ($nuevoPassword !== null) {
-        // Encriptamos la contraseña para usdPassword
-        $hashedPassword = password_hash($nuevoPassword, PASSWORD_DEFAULT);
-        
+            
         // El orden en el SQL es: usdUsuario(1), usdPassword(2), usdPassV(3), idusuario(4)
-        $stmt = $conn->prepare("UPDATE usuario SET usdUsuario = ?, usdPassword = ?, usdPassV = ? WHERE idusuario = ?");
+        $stmt = $conn->prepare("UPDATE empresario SET empUsuario = ?, empPassword = ?  WHERE idempresario = ?");
         
         // CORRECCIÓN: Definimos tipos 'ssss' o 'sssi' dependiendo de tu DB. Asumiré 'sssi' (idusuario como entero)
         // Estructura: nuevoUsuario (s), hashedPassword (s), nuevoPassword visible (s), idusuario (i)
-        $stmt->bind_param("sssi", $nuevoUsuario, $hashedPassword, $nuevoPassword, $idusuario);
+        $stmt->bind_param("sssi", $nuevoUsuario, $nuevoPassword, $idusuario);
     } else {
         // Si no hay password, solo actualizamos el nombre de usuario
-        $stmt = $conn->prepare("UPDATE usuario SET usdUsuario = ? WHERE idusuario = ?");
+        $stmt = $conn->prepare("UPDATE empresario SET empUsuario = ? WHERE idempresario = ?");
         $stmt->bind_param("si", $nuevoUsuario, $idusuario);
     }
 
