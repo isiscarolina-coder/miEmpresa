@@ -53,7 +53,7 @@ try {
         
         // CORRECCIÓN: Definimos tipos 'ssss' o 'sssi' dependiendo de tu DB. Asumiré 'sssi' (idusuario como entero)
         // Estructura: nuevoUsuario (s), hashedPassword (s), nuevoPassword visible (s), idusuario (i)
-        $stmt->bind_param("sssi", $nuevoUsuario, $nuevoPassword, $idusuario);
+        $stmt->bind_param("ssi", $nuevoUsuario, $nuevoPassword, $idusuario);
     } else {
         // Si no hay password, solo actualizamos el nombre de usuario
         $stmt = $conn->prepare("UPDATE empresario SET empUsuario = ? WHERE idempresario = ?");
